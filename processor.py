@@ -2,8 +2,12 @@ import os
 import torch
 import numpy as np
 from faster_whisper import WhisperModel
-from speechbrain.inference.speaker import EncoderClassifier
 import torchaudio
+# Monkey Patch para erro de compatibilidade com versões novas do torchaudio
+if not hasattr(torchaudio, 'list_audio_backends'):
+    torchaudio.list_audio_backends = lambda: []
+
+from speechbrain.inference.speaker import EncoderClassifier
 from scipy.spatial.distance import cosine
 import json
 
