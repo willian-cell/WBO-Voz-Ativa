@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceFlow - Biblioteca de Reconhecimento de Voz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        #VoiceFlow{
+            color:#000000;
+            margin-bottom: 32px;
+        }
+        #description{
+            color:#000000;
+            font-family: 'Courier New', monospace;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+        }
+        .wave-shape {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .wave-shape svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 150px;
+        }
+        .wave-shape .shape-fill {
+            fill: #FFFFFF;
+        }
+        .code-block {
+            font-family: 'Courier New', monospace;
+            background-color: #2d3748;
+            color: #e2e8f0;
+            border-radius: 0.5rem;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #4a5568;
+            color: white;
+            border: none;
+            border-radius: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #2d3748;
+        }
+        .mic-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white relative overflow-hidden">
+        <div class="container mx-auto px-6 py-16 relative z-10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 id="VoiceFlow" class="text-5xl font-bold">VoiceFlow</h1>
+                    <p id="description" class="mt-2 text-xl">Biblioteca Python para reconhecimento e fluxo de voz</p>
+                </div>
+                <div class="hidden md:block">
+                    <i class="fas fa-microphone-alt text-6xl opacity-20"></i>
+                </div>
+            </div>
+        </div>
+        <div class="wave-shape">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12">
+        <!-- Features Section -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Funcionalidades Principais</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <div class="text-blue-500 mb-4">
+                        <i class="fas fa-comment-dots text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Reconhecimento de Fala</h3>
+                    <p class="text-gray-600">Converta fala em texto com alta precisão usando a API do Google Speech Recognition.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <div class="text-purple-500 mb-4">
+                        <i class="fas fa-user-check text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Identificação do Usuário</h3>
+                    <p class="text-gray-600">Reconheça usuários pela voz utilizando modelos avançados de speaker recognition.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <div class="text-green-500 mb-4">
+                        <i class="fas fa-project-diagram text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Fluxo por Voz</h3>
+                    <p class="text-gray-600">Crie fluxos de interação por voz com confirmação de etapas e respostas válidas.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo Section -->
+        <section class="mb-16 bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="grid md:grid-cols-2">
+                <!-- Demo Interface -->
+                <div class="p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Demonstração</h2>
+                    
+                    <div class="mb-6">
+                        <div class="flex space-x-4 mb-4 border-b">
+                            <button class="tab-btn py-2 px-4 font-medium text-blue-500 border-b-2 border-blue-500" data-tab="recognition">Reconhecimento</button>
+                            <button class="tab-btn py-2 px-4 font-medium text-gray-500" data-tab="identification">Identificação</button>
+                            <button class="tab-btn py-2 px-4 font-medium text-gray-500" data-tab="flow">Fluxo</button>
+                        </div>
+                        
+                        <!-- Recognition Tab -->
+                        <div id="recognition" class="tab-content active">
+                            <div class="mb-4">
+                                <button id="start-recognition" class="bg-blue-500 hover:bg-blue-600 text-white py-3 px-6 rounded-lg flex items-center">
+                                    <i class="fas fa-microphone mr-2 mic-animation"></i> Iniciar Reconhecimento
+                                </button>
+                            </div>
+                            <div class="bg-gray-100 p-4 rounded-lg min-h-20">
+                                <p id="recognition-result" class="text-gray-700">Aguardando comando de voz...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Identification Tab -->
+                        <div id="identification" class="tab-content">
+                            <div class="mb-4">
+                                <p class="text-gray-600 mb-2">Grave sua voz para cadastro:</p>
+                                <button id="record-enroll" class="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-lg mr-2">
+                                    <i class="fas fa-microphone mr-1"></i> Gravar
+                                </button>
+                                <button id="stop-enroll" class="bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg" disabled>
+                                    <i class="fas fa-stop mr-1"></i> Parar
+                                </button>
+                            </div>
+                            <div class="mb-4">
+                                <p class="text-gray-600 mb-2">Grave para verificação:</p>
+                                <button id="record-verify" class="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-lg mr-2">
+                                    <i class="fas fa-microphone mr-1"></i> Gravar
+                                </button>
+                                <button id="stop-verify" class="bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg" disabled>
+                                    <i class="fas fa-stop mr-1"></i> Parar
+                                </button>
+                            </div>
+                            <div class="bg-gray-100 p-4 rounded-lg">
+                                <p id="identification-result" class="text-gray-700">Grave amostras para verificação.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Flow Tab -->
+                        <div id="flow" class="tab-content">
+                            <div class="mb-4">
+                                <p class="text-gray-600 mb-2">Fluxo de confirmação por voz:</p>
+                                <button id="start-flow" class="bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-lg">
+                                    <i class="fas fa-play mr-2"></i> Iniciar Fluxo
+                                </button>
+                            </div>
+                            <div class="bg-gray-100 p-4 rounded-lg min-h-20">
+                                <p id="flow-result" class="text-gray-700">Clique em "Iniciar Fluxo" para começar.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Code Preview -->
+                <div class="bg-gray-800 text-white p-8">
+                    <h2 class="text-2xl font-bold mb-6">Exemplo de Código</h2>
+                    <div class="code-block p-4 mb-6">
+                        <button class="copy-btn" onclick="copyCode('example-code')">
+                            <i class="fas fa-copy mr-1"></i> Copiar
+                        </button>
+                        <pre id="example-code"><code># Exemplo básico de uso
+from voiceflow.recognizer import reconhecer_voz
+from voiceflow.flow import EtapaVoz
+
+# Criar etapa de confirmação
+etapa = EtapaVoz(
+    "Você confirma o pagamento? (sim/não)",
+    ["sim", "não"]
+)
+
+# Executar etapa
+resposta = etapa.executar(reconhecer_voz)
+
+if resposta:
+    print("Pagamento confirmado!")
+else:
+    print("Confirmação não reconhecida.")</code></pre>
+                    </div>
+                    
+                    <div class="flex space-x-4 mb-4">
+                        <button class="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg" onclick="showCode('recognizer')">
+                            Reconhecimento
+                        </button>
+                        <button class="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-lg" onclick="showCode('identifier')">
+                            Identificação
+                        </button>
+                        <button class="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg" onclick="showCode('flow')">
+                            Fluxo
+                        </button>
+                    </div>
+                    
+                    <div id="code-display" class="code-block p-4 h-64 overflow-auto">
+                        <!-- Code will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Installation Section -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Instalação</h2>
+            <div class="bg-white rounded-lg shadow-lg p-6 max-w-3xl mx-auto">
+                <div class="code-block p-4 mb-6">
+                    <button class="copy-btn" onclick="copyCode('install-code')">
+                        <i class="fas fa-copy mr-1"></i> Copiar
+                    </button>
+                    <pre id="install-code"><code># Instale as dependências
+pip install SpeechRecognition PyAudio sounddevice scipy speechbrain
+
+# Instale a biblioteca VoiceFlow
+pip install voiceflow</code></pre>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6 mt-6">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3">Dependências</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>SpeechRecognition</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>PyAudio</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>sounddevice</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>scipy</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>speechbrain</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3">Estrutura do Projeto</h3>
+                        <div class="code-block p-4">
+                            <pre><code>voiceflow/
+├── __init__.py
+├── recognizer.py
+├── identifier.py
+├── flow.py
+├── audio_utils.py
+├── examples/
+├── tests/
+├── setup.py
+├── README.md
+└── requirements.txt</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Documentation Section -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Documentação</h2>
+            
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                <!-- Accordion -->
+                <div class="accordion-item border-b">
+                    <button class="accordion-btn w-full text-left p-4 font-medium flex justify-between items-center">
+                        <span>Reconhecimento de Fala</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="accordion-content p-4 hidden">
+                        <div class="code-block p-4 mb-4">
+                            <pre><code>from voiceflow.recognizer import reconhecer_voz
+
+texto = reconhecer_voz()
+print("Você disse:", texto)</code></pre>
+                        </div>
+                        <p class="text-gray-700 mb-2">Esta função utiliza a API do Google Speech Recognition para converter fala em texto.</p>
+                        <p class="text-gray-700">Retorna <code>"[NÃO ENTENDIDO]"</code> se a fala não for reconhecida.</p>
+                    </div>
+                </div>
+                
+                <div class="accordion-item border-b">
+                    <button class="accordion-btn w-full text-left p-4 font-medium flex justify-between items-center">
+                        <span>Identificação do Usuário</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="accordion-content p-4 hidden">
+                        <div class="code-block p-4 mb-4">
+                            <pre><code>from voiceflow.identifier import comparar_voz
+
+# Gravar amostras de voz primeiro
+mesma_pessoa = comparar_voz("amostra1.wav", "amostra2.wav")
+
+if mesma_pessoa:
+    print("Mesma pessoa!")
+else:
+    print("Pessoas diferentes.")</code></pre>
+                        </div>
+                        <p class="text-gray-700">Utiliza o modelo ECAPA-TDNN do SpeechBrain para comparação de vozes.</p>
+                    </div>
+                </div>
+                
+                <div class="accordion-item border-b">
+                    <button class="accordion-btn w-full text-left p-4 font-medium flex justify-between items-center">
+                        <span>Fluxo por Voz</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="accordion-content p-4 hidden">
+                        <div class="code-block p-4 mb-4">
+                            <pre><code>from voiceflow.flow import EtapaVoz
+
+etapa = EtapaVoz(
+    "Deseja confirmar o pedido? (sim/não)",
+    ["sim", "não", "s", "n"]
+)
+
+if etapa.executar(reconhecer_voz):
+    print("Pedido confirmado!")
+else:
+    print("Pedido não confirmado.")</code></pre>
+                        </div>
+                        <p class="text-gray-700">Crie fluxos de interação complexos combinando múltiplas etapas.</p>
+                    </div>
+                </div>
+                
+                <div class="accordion-item border-b">
+                    <button class="accordion-btn w-full text-left p-4 font-medium flex justify-between items-center">
+                        <span>Gravação de Áudio</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="accordion-content p-4 hidden">
+                        <div class="code-block p-4 mb-4">
+                            <pre><code>from voiceflow.audio_utils import gravar_audio
+
+# Grava 5 segundos de áudio
+gravar_audio("amostra.wav")
+
+# Grava com duração personalizada
+gravar_audio("amostra_longa.wav", duracao=10)</code></pre>
+                        </div>
+                        <p class="text-gray-700">Grava áudio em formato WAV com taxa de amostragem de 16kHz por padrão.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-2xl font-bold">VoiceFlow</h2>
+                    <p class="text-gray-400">Biblioteca para reconhecimento e fluxo de voz</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white">
+                        <i class="fab fa-github text-2xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white">
+                        <i class="fab fa-python text-2xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-book text-2xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400">
+                <p>&copy; 2023 VoiceFlow. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons and tabs
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('text-blue-500', 'border-blue-500');
+                    b.classList.add('text-gray-500');
+                });
+                
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Add active class to clicked button and corresponding tab
+                btn.classList.remove('text-gray-500');
+                btn.classList.add('text-blue-500', 'border-blue-500');
+                
+                const tabId = btn.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Accordion functionality
+        document.querySelectorAll('.accordion-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const content = btn.nextElementSibling;
+                const icon = btn.querySelector('i');
+                
+                if (content.classList.contains('hidden')) {
+                    content.classList.remove('hidden');
+                    icon.classList.add('rotate-180');
+                } else {
+                    content.classList.add('hidden');
+                    icon.classList.remove('rotate-180');
+                }
+            });
+        });
+        
+        // Copy code functionality
+        function copyCode(elementId) {
+            const codeElement = document.getElementById(elementId);
+            const range = document.createRange();
+            range.selectNode(codeElement);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            
+            // Show feedback
+            const copyBtn = codeElement.parentElement.querySelector('.copy-btn');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check mr-1"></i> Copiado!';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+            }, 2000);
+        }
+        
+        // Show different code examples
+        const codeExamples = {
+            recognizer: `# voiceflow/recognizer.py
+import speech_recognition as sr
+
+def reconhecer_voz():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Fale algo...")
+        audio = r.listen(source)
+
+    try:
+        texto = r.recognize_google(audio, language="pt-BR")
+        return texto
+    except sr.UnknownValueError:
+        return "[NÃO ENTENDIDO]"
+    except sr.RequestError as e:
+        return f"[ERRO: {e}]"`,
+            
+            identifier: `# voiceflow/identifier.py
+from speechbrain.pretrained import SpeakerRecognition
+
+model = SpeakerRecognition.from_hparams(
+    source="speechbrain/spkrec-ecapa-voxceleb"
+)
+
+def comparar_voz(arquivo1, arquivo2):
+    """Compara duas amostras de voz"""
+    score, prediction = model.verify_files(arquivo1, arquivo2)
+    return prediction  # True = mesma pessoa
+
+def extrair_embeddings(arquivo):
+    """Extrai características da voz"""
+    return model.encode_batch(arquivo)`,
+            
+            flow: `# voiceflow/flow.py
+class EtapaVoz:
+    def __init__(self, pergunta, respostas_validas):
+        self.pergunta = pergunta
+        self.respostas_validas = [r.lower() for r in respostas_validas]
+
+    def executar(self, reconhecedor):
+        print(self.pergunta)
+        resposta = reconhecedor()
+        if resposta.lower() in self.respostas_validas:
+            return True
+        return False
+
+class FluxoVoz:
+    def __init__(self, etapas):
+        self.etapas = etapas
+        self.etapa_atual = 0
+
+    def executar(self, reconhecedor):
+        for etapa in self.etapas:
+            if not etapa.executar(reconhecedor):
+                return False
+        return True`
+        };
+        
+        function showCode(example) {
+            const codeDisplay = document.getElementById('code-display');
+            codeDisplay.innerHTML = `<pre><code>${codeExamples[example]}</code></pre>`;
+        }
+        
+        // Initialize with recognizer code
+        showCode('recognizer');
+        
+        // Demo functionality
+        document.getElementById('start-recognition').addEventListener('click', () => {
+            const resultElement = document.getElementById('recognition-result');
+            resultElement.innerHTML = 'Ouvindo... fale agora!';
+            
+            // Simulate recognition after 2 seconds
+            setTimeout(() => {
+                const phrases = [
+                    "Eu confirmo o pagamento",
+                    "Sim, eu quero continuar",
+                    "Não, cancelar operação",
+                    "Quero falar com um atendente",
+                    "[NÃO ENTENDIDO]"
+                ];
+                const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+                resultElement.innerHTML = `<span class="font-semibold">Resultado:</span> ${randomPhrase}`;
+            }, 2000);
+        });
+        
+        // Identification demo
+        let enrollAudio = null;
+        let verifyAudio = null;
+        
+        document.getElementById('record-enroll').addEventListener('click', () => {
+            document.getElementById('identification-result').textContent = "Gravando amostra para cadastro...";
+            document.getElementById('stop-enroll').disabled = false;
+            document.getElementById('record-enroll').disabled = true;
+        });
+        
+        document.getElementById('stop-enroll').addEventListener('click', () => {
+            enrollAudio = "user_audio_" + Math.floor(Math.random() * 1000) + ".wav";
+            document.getElementById('identification-result').textContent = `Amostra gravada: ${enrollAudio}`;
+            document.getElementById('stop-enroll').disabled = true;
+            document.getElementById('record-enroll').disabled = false;
+        });
+        
+        document.getElementById('record-verify').addEventListener('click', () => {
+            if (!enrollAudio) {
+                document.getElementById('identification-result').textContent = "Grave uma amostra para cadastro primeiro!";
+                return;
+            }
+            document.getElementById('identification-result').textContent = "Gravando amostra para verificação...";
+            document.getElementById('stop-verify').disabled = false;
+            document.getElementById('record-verify').disabled = true;
+        });
+        
+        document.getElementById('stop-verify').addEventListener('click', () => {
+            verifyAudio = "user_audio_" + Math.floor(Math.random() * 1000) + ".wav";
+            const isMatch = Math.random() > 0.3; // 70% chance of match for demo
+            document.getElementById('identification-result').textContent = isMatch ? "Verificação bem-sucedida!" : "Falha na verificação.";
+        });
+    </script>
+</body>
+</html>
